@@ -1,153 +1,318 @@
 
 {% extends "admin/base.html" %}
 
-{% block title %}Customer Details - Printify Admin{% endblock %}
+{% block title %}Customers - Printify Admin{% endblock %}
 
 {% block content %}
 
-<div class="customer-details-page">
+<style>
+.customers-page {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
 
-    <div class="page-header">
+.customers-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.customers-header h1 {
+    margin: 0 0 6px;
+    color: #172554;
+}
+
+.customers-header p {
+    margin: 0;
+    color: #64748b;
+}
+
+.customer-summary {
+    background: linear-gradient(135deg, #2563eb, #1e40af);
+    color: white;
+    border-radius: 15px;
+    padding: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.summary-label {
+    font-size: 13px;
+    opacity: .9;
+}
+
+.summary-count {
+    font-size: 32px;
+    font-weight: 800;
+    margin-top: 5px;
+}
+
+.summary-icon {
+    font-size: 40px;
+}
+
+.customers-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 22px;
+}
+
+.customers-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.customers-toolbar h3 {
+    margin: 0;
+    color: #1e293b;
+}
+
+.customer-search {
+    width: 100%;
+    max-width: 350px;
+    padding: 11px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    outline: none;
+    font-size: 13px;
+}
+
+.customer-search:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .10);
+}
+
+.customer-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.customer-table {
+    width: 100%;
+    min-width: 750px;
+    border-collapse: collapse;
+}
+
+.customer-table th {
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 12px;
+    text-align: left;
+    padding: 14px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.customer-table td {
+    padding: 14px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #475569;
+    font-size: 13px;
+}
+
+.customer-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.customer-name {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.customer-avatar {
+    width: 39px;
+    height: 39px;
+    min-width: 39px;
+    border-radius: 50%;
+    background: #dbeafe;
+    color: #1d4ed8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 16px;
+}
+
+.customer-name strong {
+    color: #1e293b;
+    display: block;
+}
+
+.customer-name small {
+    color: #94a3b8;
+    display: block;
+    margin-top: 3px;
+}
+
+.customer-email {
+    overflow-wrap: anywhere;
+}
+
+.customer-phone {
+    white-space: nowrap;
+}
+
+.customer-date {
+    white-space: nowrap;
+}
+
+.customer-view-btn {
+    display: inline-block;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-weight: 600;
+    font-size: 12px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.customer-view-btn:hover {
+    background: #dbeafe;
+}
+
+.no-customers {
+    text-align: center;
+    padding: 50px 20px !important;
+}
+
+.no-customers .empty-icon {
+    font-size: 40px;
+    margin-bottom: 10px;
+}
+
+.no-customers h3 {
+    color: #1e293b;
+    margin-bottom: 7px;
+}
+
+.no-customers p {
+    color: #64748b;
+    margin: 0;
+}
+
+.no-search-results {
+    display: none;
+    text-align: center;
+    padding: 30px;
+    color: #64748b;
+}
+
+@media(max-width: 600px) {
+    .customers-card {
+        padding: 15px;
+    }
+
+    .customers-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .customer-search {
+        max-width: 100%;
+    }
+}
+</style>
+
+<div class="customers-page">
+
+    <!-- PAGE HEADER -->
+    <div class="customers-header">
         <div>
-            <h1>Customer Details</h1>
-            <p>Customer profile and complete order history.</p>
+            <h1>Customers</h1>
+            <p>Manage registered Printify customers and view their profiles.</p>
         </div>
-
-        <a href="{{ url_for('admin.customers') }}" class="back-btn">
-            ← Back to Customers
-        </a>
     </div>
 
-    <!-- CUSTOMER PROFILE -->
-    <div class="profile-card">
-
-        <div class="profile-top">
-
-            <div class="profile-avatar">
-                {{ (customer.full_name or 'C')[0]|upper }}
-            </div>
-
-            <div class="profile-info">
-                <h2>{{ customer.full_name }}</h2>
-                <p>Customer ID: #{{ customer.id }}</p>
-
-                {% if customer.is_active %}
-                    <span class="profile-status active">Active Customer</span>
-                {% else %}
-                    <span class="profile-status inactive">Inactive Customer</span>
-                {% endif %}
-            </div>
-
+    <!-- CUSTOMER SUMMARY -->
+    <div class="customer-summary">
+        <div>
+            <div class="summary-label">Total Registered Customers</div>
+            <div class="summary-count">{{ customers|length }}</div>
         </div>
-
-        <div class="profile-information">
-
-            <div>
-                <span>Email Address</span>
-                <strong>{{ customer.email }}</strong>
-            </div>
-
-            <div>
-                <span>Phone Number</span>
-                <strong>{{ customer.phone or 'Not provided' }}</strong>
-            </div>
-
-            <div>
-                <span>Registered On</span>
-                <strong>
-                    {{ customer.created_at.strftime('%d %B %Y') if customer.created_at else 'N/A' }}
-                </strong>
-            </div>
-
-        </div>
-
+        <div class="summary-icon">👥</div>
     </div>
 
-    <!-- CUSTOMER STATISTICS -->
-    <div class="customer-stats">
+    <!-- CUSTOMER LIST -->
+    <div class="customers-card">
 
-        <div class="stats-card">
-            <div class="stats-icon">📦</div>
-            <div>
-                <span>Total Orders</span>
-                <h2>{{ total_orders }}</h2>
-            </div>
+        <div class="customers-toolbar">
+            <h3>Customer List</h3>
+
+            <input
+                type="search"
+                id="customerSearch"
+                class="customer-search"
+                placeholder="Search by name, email or phone..."
+                autocomplete="off"
+            >
         </div>
 
-        <div class="stats-card">
-            <div class="stats-icon">💰</div>
-            <div>
-                <span>Total Order Value</span>
-                <h2>₹{{ '%.2f'|format(total_spent) }}</h2>
-            </div>
-        </div>
+        <div class="customer-table-wrap">
 
-        <div class="stats-card">
-            <div class="stats-icon">📅</div>
-            <div>
-                <span>Account Status</span>
-                <h2>{{ 'Active' if customer.is_active else 'Inactive' }}</h2>
-            </div>
-        </div>
-
-    </div>
-
-    <!-- ORDER HISTORY -->
-    <div class="orders-card">
-
-        <div class="orders-heading">
-            <div>
-                <h3>Order History</h3>
-                <p>All orders placed by this customer.</p>
-            </div>
-
-            <span class="order-count">
-                {{ total_orders }} Orders
-            </span>
-        </div>
-
-        <div class="table-responsive">
-
-            <table class="history-table">
+            <table class="customer-table" id="customerTable">
 
                 <thead>
                     <tr>
-                        <th>Order Number</th>
-                        <th>Order Date</th>
-                        <th>Amount</th>
-                        <th>Status</th>
+                        <th>Customer</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Registered</th>
                         <th>Action</th>
                     </tr>
                 </thead>
 
-                <tbody>
+                <tbody id="customerTableBody">
 
-                    {% for order in orders %}
+                    {% for c in customers %}
 
-                    <tr>
+                    <tr class="customer-row">
 
                         <td>
-                            <strong>{{ order.order_number }}</strong>
+                            <div class="customer-name">
+
+                                <div class="customer-avatar">
+                                    {{ (c.full_name or 'C')[0]|upper }}
+                                </div>
+
+                                <div>
+                                    <strong>{{ c.full_name or 'Customer' }}</strong>
+                                    <small>Customer #{{ c.id }}</small>
+                                </div>
+
+                            </div>
+                        </td>
+
+                        <td class="customer-email">
+                            {{ c.email or 'Not provided' }}
+                        </td>
+
+                        <td class="customer-phone">
+                            {{ c.phone or 'Not provided' }}
+                        </td>
+
+                        <td class="customer-date">
+                            {{ c.created_at.strftime('%d %b %Y') if c.created_at else 'N/A' }}
                         </td>
 
                         <td>
-                            {{ order.created_at.strftime('%d %b %Y') if order.created_at else 'N/A' }}
-                        </td>
-
-                        <td>
-                            ₹{{ '%.2f'|format(order.total_amount|float) }}
-                        </td>
-
-                        <td>
-                            <span class="order-status status-{{ order.status|lower|replace(' ', '-') }}">
-                                {{ order.status }}
-                            </span>
-                        </td>
-
-                        <td>
-                            <a href="{{ url_for('admin.order_details', order_number=order.order_number) }}"
-                               class="view-order-btn">
-                                View Order
+                            <a
+                                href="{{ url_for('admin.customer_details', user_id=c.id) }}"
+                                class="customer-view-btn"
+                            >
+                                View Details
                             </a>
                         </td>
 
@@ -156,10 +321,10 @@
                     {% else %}
 
                     <tr>
-                        <td colspan="5" class="empty-history">
-                            <div>📦</div>
-                            <h3>No Orders Yet</h3>
-                            <p>This customer has not placed any orders.</p>
+                        <td colspan="5" class="no-customers">
+                            <div class="empty-icon">👥</div>
+                            <h3>No Customers Found</h3>
+                            <p>Registered customers will appear here.</p>
                         </td>
                     </tr>
 
@@ -169,315 +334,51 @@
 
             </table>
 
+            <div id="noSearchResults" class="no-search-results">
+                No matching customers found.
+            </div>
+
         </div>
 
     </div>
 
 </div>
 
-<style>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
 
-.customer-details-page {
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
-}
+    const searchInput = document.getElementById("customerSearch");
+    const customerRows = document.querySelectorAll(".customer-row");
+    const noResults = document.getElementById("noSearchResults");
 
-.page-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 15px;
-}
+    if (!searchInput) return;
 
-.page-header h1 {
-    margin: 0 0 6px;
-    color: #172554;
-}
+    searchInput.addEventListener("input", function () {
 
-.page-header p {
-    margin: 0;
-    color: #64748b;
-}
+        const searchValue = this.value.toLowerCase().trim();
+        let visibleCount = 0;
 
-.back-btn {
-    padding: 11px 16px;
-    background: #eff6ff;
-    color: #2563eb;
-    border-radius: 8px;
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 13px;
-}
+        customerRows.forEach(function (row) {
 
-.profile-card,
-.orders-card {
-    background: white;
-    border: 1px solid #e2e8f0;
-    border-radius: 14px;
-    padding: 23px;
-}
+            const rowText = row.innerText.toLowerCase();
+            const matches = rowText.includes(searchValue);
 
-.profile-top {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    padding-bottom: 22px;
-    border-bottom: 1px solid #e2e8f0;
-}
+            row.style.display = matches ? "" : "none";
 
-.profile-avatar {
-    width: 75px;
-    height: 75px;
-    background: #dbeafe;
-    color: #1d4ed8;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    font-size: 30px;
-    font-weight: 700;
-}
+            if (matches) {
+                visibleCount++;
+            }
 
-.profile-info h2 {
-    margin: 0 0 5px;
-    color: #1e293b;
-}
+        });
 
-.profile-info p {
-    color: #64748b;
-    margin: 0 0 9px;
-    font-size: 13px;
-}
+        noResults.style.display =
+            customerRows.length > 0 && visibleCount === 0
+                ? "block"
+                : "none";
 
-.profile-status {
-    padding: 5px 11px;
-    border-radius: 20px;
-    font-size: 11px;
-    font-weight: 600;
-}
+    });
 
-.active {
-    background: #dcfce7;
-    color: #15803d;
-}
-
-.inactive {
-    background: #fee2e2;
-    color: #b91c1c;
-}
-
-.profile-information {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
-    padding-top: 22px;
-}
-
-.profile-information span {
-    display: block;
-    color: #64748b;
-    font-size: 12px;
-    margin-bottom: 7px;
-}
-
-.profile-information strong {
-    color: #1e293b;
-    font-size: 14px;
-    overflow-wrap: anywhere;
-}
-
-.customer-stats {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-}
-
-.stats-card {
-    background: white;
-    border: 1px solid #e2e8f0;
-    border-radius: 13px;
-    padding: 19px;
-    display: flex;
-    align-items: center;
-    gap: 13px;
-}
-
-.stats-icon {
-    width: 45px;
-    height: 45px;
-    background: #eff6ff;
-    border-radius: 11px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 21px;
-}
-
-.stats-card span {
-    font-size: 12px;
-    color: #64748b;
-}
-
-.stats-card h2 {
-    font-size: 20px;
-    margin: 5px 0 0;
-    color: #1d4ed8;
-}
-
-.orders-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 20px;
-}
-
-.orders-heading h3 {
-    margin: 0 0 6px;
-    color: #1e293b;
-}
-
-.orders-heading p {
-    margin: 0;
-    font-size: 13px;
-    color: #64748b;
-}
-
-.order-count {
-    padding: 7px 12px;
-    background: #eff6ff;
-    color: #2563eb;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.table-responsive {
-    overflow-x: auto;
-}
-
-.history-table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 700px;
-}
-
-.history-table th {
-    padding: 14px;
-    background: #f8fafc;
-    color: #64748b;
-    text-align: left;
-    font-size: 12px;
-    border-bottom: 1px solid #e2e8f0;
-}
-
-.history-table td {
-    padding: 15px 14px;
-    border-bottom: 1px solid #f1f5f9;
-    color: #475569;
-    font-size: 13px;
-}
-
-.history-table td strong {
-    color: #1e293b;
-}
-
-.order-status {
-    display: inline-block;
-    padding: 6px 10px;
-    border-radius: 20px;
-    background: #dbeafe;
-    color: #1d4ed8;
-    font-size: 11px;
-    font-weight: 600;
-}
-
-.status-printing {
-    background: #fef3c7;
-    color: #92400e;
-}
-
-.status-ready-for-delivery,
-.status-delivered {
-    background: #dcfce7;
-    color: #166534;
-}
-
-.status-out-for-delivery {
-    background: #ede9fe;
-    color: #6d28d9;
-}
-
-.status-cancelled {
-    background: #fee2e2;
-    color: #991b1b;
-}
-
-.status-pending {
-    background: #f1f5f9;
-    color: #475569;
-}
-
-.view-order-btn {
-    display: inline-block;
-    padding: 8px 11px;
-    background: #eff6ff;
-    color: #2563eb;
-    border-radius: 7px;
-    text-decoration: none;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.view-order-btn:hover,
-.back-btn:hover {
-    background: #dbeafe;
-}
-
-.empty-history {
-    text-align: center;
-    padding: 45px 15px !important;
-}
-
-.empty-history div {
-    font-size: 35px;
-}
-
-.empty-history h3 {
-    color: #1e293b;
-}
-
-.empty-history p {
-    color: #64748b;
-}
-
-@media(max-width: 750px) {
-
-    .customer-stats {
-        grid-template-columns: 1fr;
-    }
-
-    .profile-information {
-        grid-template-columns: 1fr;
-    }
-
-}
-
-@media(max-width: 500px) {
-
-    .profile-top {
-        align-items: flex-start;
-    }
-
-    .orders-heading {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-}
-
-</style>
+});
+</script>
 
 {% endblock %}

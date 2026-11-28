@@ -1,0 +1,506 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}Invoice {{ order.order_number }} - Printify{% endblock %}
+
+{% block content %}
+
+<div class="invoice-page">
+
+    <div class="invoice-actions no-print">
+        <a href="{{ url_for('admin.order_details', order_number=order.order_number) }}"
+           class="invoice-btn back-btn">
+            ← Back to Order
+        </a>
+
+        <button type="button"
+                class="invoice-btn print-btn"
+                onclick="window.print()">
+            Print Bill / Save as PDF
+        </button>
+    </div>
+
+    <div class="invoice-sheet">
+
+        <div class="invoice-header">
+
+            <div>
+                <h1>{{ application_name or 'Printify' }}</h1>
+                <p>Printing Management Services</p>
+                <p class="invoice-subtitle">Order Bill / Invoice</p>
+            </div>
+
+            <div class="invoice-number">
+                <span>INVOICE</span>
+                <h2>INV-{{ order.order_number }}</h2>
+                <p>
+                    Date:
+                    {{ order.created_at.strftime('%d %b %Y') if order.created_at else 'N/A' }}
+                </p>
+            </div>
+
+        </div>
+
+        <hr>
+
+        <div class="invoice-info-grid">
+
+            <div>
+                <h3>Bill To</h3>
+
+                <strong>
+                    {{ order.contact_name or (order.user.full_name if order.user else 'Customer') }}
+                </strong>
+
+                <p>{{ order.contact_phone or 'Phone not available' }}</p>
+
+                <p>{{ order.user.email if order.user else '' }}</p>
+            </div>
+
+            <div>
+                <h3>Order Information</h3>
+
+                <p><strong>Order ID:</strong> {{ order.order_number }}</p>
+                <p><strong>Payment:</strong> {{ order.payment_method or 'N/A' }}</p>
+                <p><strong>Status:</strong> {{ order.status }}</p>
+
+                <p>
+                    <strong>Order Date:</strong>
+                    {{ order.created_at.strftime('%d %b %Y, %I:%M %p') if order.created_at else 'N/A' }}
+                </p>
+            </div>
+
+        </div>
+
+        <div class="invoice-address">
+            <h3>Delivery Address</h3>
+
+            {% if order.address %}
+
+                <p><strong>{{ order.address.contact_name }}</strong></p>
+                <p>{{ order.address.line1 }}</p>
+
+                {% if order.address.line2 %}
+                    <p>{{ order.address.line2 }}</p>
+                {% endif %}
+
+                <p>
+                    {{ order.address.city }},
+                    {{ order.address.state }} -
+                    {{ order.address.pincode }}
+                </p>
+
+                <p>Phone: {{ order.address.contact_phone }}</p>
+
+            {% else %}
+
+                <p>Delivery address not available.</p>
+
+            {% endif %}
+        </div>
+
+        <div class="invoice-items">
+
+            <h3>Order Items</h3>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Item Description</th>
+                        <th>Quantity</th>
+                        <th>Unit Price</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in order.items %}
+
+                    <tr>
+                        <td>{{ loop.index }}</td>
+
+                        <td>
+                            <strong>{{ item.name_snapshot }}</strong>
+
+                            {% if item.details_snapshot %}
+                                <div class="item-details">
+                                    {{ item.details_snapshot }}
+                                </div>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ item.quantity }}</td>
+
+                        <td>
+                            Rs. {{ '%.2f'|format(item.unit_price|float) }}
+                        </td>
+
+                        <td>
+                            Rs. {{ '%.2f'|format(item.line_total|float) }}
+                        </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="5" class="empty-items">
+                            No order items found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="invoice-summary">
+
+            <div>
+                <span>Subtotal</span>
+                <strong>
+                    Rs. {{ '%.2f'|format(order.subtotal|float) }}
+                </strong>
+            </div>
+
+            <div>
+                <span>Delivery Charge</span>
+                <strong>
+                    Rs. {{ '%.2f'|format(order.delivery_charge|float) }}
+                </strong>
+            </div>
+
+            <div>
+                <span>Discount</span>
+                <strong>
+                    - Rs. {{ '%.2f'|format(order.discount_amount|float) }}
+                </strong>
+            </div>
+
+            <div class="grand-total">
+                <span>Total Amount</span>
+                <strong>
+                    Rs. {{ '%.2f'|format(order.total_amount|float) }}
+                </strong>
+            </div>
+
+        </div>
+
+        <div class="invoice-footer">
+
+            <h3>Thank you for choosing {{ application_name or 'Printify' }}!</h3>
+
+            <p>This bill was generated electronically.</p>
+
+            {% if support_phone %}
+                <p>Support: {{ support_phone }}</p>
+            {% endif %}
+
+            {% if support_email %}
+                <p>Email: {{ support_email }}</p>
+            {% endif %}
+
+            <p class="footer-note">
+                This is an order bill, not a GST tax invoice.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+
+.invoice-page {
+    max-width: 1050px;
+    margin: 0 auto;
+    padding: 20px 0;
+}
+
+.invoice-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.invoice-btn {
+    padding: 11px 18px;
+    border: none;
+    border-radius: 8px;
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.back-btn {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+.print-btn {
+    background: #2563eb;
+    color: white;
+}
+
+.invoice-sheet {
+    background: white;
+    padding: 45px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    color: #1e293b;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+}
+
+.invoice-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.invoice-header h1 {
+    color: #1d4ed8;
+    font-size: 30px;
+    margin: 0 0 5px;
+}
+
+.invoice-header p {
+    margin: 4px 0;
+    color: #64748b;
+}
+
+.invoice-subtitle {
+    font-weight: 700;
+    color: #1e293b !important;
+    margin-top: 18px !important;
+}
+
+.invoice-number {
+    text-align: right;
+}
+
+.invoice-number span {
+    color: #2563eb;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.invoice-number h2 {
+    margin: 7px 0;
+    font-size: 20px;
+}
+
+.invoice-number p {
+    font-size: 13px;
+}
+
+.invoice-sheet hr {
+    border: none;
+    border-top: 1px solid #e2e8f0;
+    margin: 25px 0;
+}
+
+.invoice-info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 35px;
+    margin: 25px 0;
+}
+
+.invoice-sheet h3 {
+    color: #1e40af;
+    font-size: 15px;
+    margin: 0 0 12px;
+}
+
+.invoice-info-grid p,
+.invoice-address p {
+    margin: 6px 0;
+    font-size: 13px;
+    color: #475569;
+    overflow-wrap: anywhere;
+}
+
+.invoice-address {
+    background: #f8fafc;
+    padding: 18px;
+    border-radius: 8px;
+    margin: 25px 0;
+}
+
+.invoice-items {
+    margin-top: 30px;
+}
+
+.invoice-items table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+.invoice-items th,
+.invoice-items td {
+    border-bottom: 1px solid #e2e8f0;
+    padding: 13px 10px;
+    text-align: left;
+    font-size: 12px;
+    vertical-align: top;
+}
+
+.invoice-items th {
+    background: #eff6ff;
+    color: #1e40af;
+    font-weight: 800;
+}
+
+.item-details {
+    margin-top: 5px;
+    color: #64748b;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.empty-items {
+    text-align: center !important;
+    color: #64748b;
+}
+
+.invoice-summary {
+    width: 100%;
+    max-width: 370px;
+    margin: 30px 0 0 auto;
+}
+
+.invoice-summary > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 10px 0;
+    font-size: 13px;
+}
+
+.invoice-summary span {
+    color: #64748b;
+}
+
+.invoice-summary .grand-total {
+    border-top: 2px solid #1e293b;
+    margin-top: 10px;
+    padding-top: 16px;
+    font-size: 19px;
+}
+
+.grand-total strong {
+    color: #1d4ed8;
+}
+
+.invoice-footer {
+    text-align: center;
+    margin-top: 55px;
+    padding-top: 22px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.invoice-footer h3 {
+    color: #1d4ed8;
+}
+
+.invoice-footer p {
+    color: #64748b;
+    font-size: 12px;
+    margin: 5px 0;
+}
+
+.footer-note {
+    margin-top: 15px !important;
+    font-size: 10px !important;
+}
+
+@media (max-width: 650px) {
+
+    .invoice-sheet {
+        padding: 20px;
+    }
+
+    .invoice-info-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .invoice-number {
+        text-align: left;
+    }
+
+    .invoice-items {
+        overflow-x: auto;
+    }
+
+    .invoice-items table {
+        min-width: 600px;
+    }
+
+    .invoice-actions {
+        flex-wrap: wrap;
+    }
+}
+
+@page {
+    size: A4;
+    margin: 12mm;
+}
+
+@media print {
+
+    body {
+        background: white !important;
+    }
+
+    .no-print,
+    nav,
+    aside,
+    header,
+    footer {
+        display: none !important;
+    }
+
+    .invoice-page {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .invoice-sheet {
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        padding: 0;
+    }
+
+    .invoice-address {
+        background: #f8fafc !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    .invoice-items th {
+        background: #eff6ff !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    .invoice-items tr {
+        break-inside: avoid;
+    }
+}
+
+</style>
+
+{% endblock %}

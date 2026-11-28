@@ -17,17 +17,27 @@
 
 <div class="admin-page">
 
-    <!-- PAGE HEADER -->
-
     <div class="page-header">
+
         <div>
             <h1>Order Details</h1>
             <p>Manage and track this customer order.</p>
         </div>
 
-        <a href="{{ url_for('admin.orders') }}" class="btn btn-secondary">
-            ← Back to Orders
-        </a>
+        <div class="header-actions">
+
+            <a href="{{ url_for('admin.order_invoice', order_number=order.order_number) }}"
+               class="btn btn-primary">
+                View / Print Bill
+            </a>
+
+            <a href="{{ url_for('admin.orders') }}"
+               class="btn btn-secondary">
+                ← Back to Orders
+            </a>
+
+        </div>
+
     </div>
 
     <!-- ORDER INFORMATION -->
@@ -35,8 +45,10 @@
     <div class="admin-card">
 
         <div class="order-heading">
+
             <div>
                 <h2>#{{ order.order_number }}</h2>
+
                 <p>
                     Placed on
                     {{ order.created_at.strftime('%d %b %Y, %I:%M %p') if order.created_at else 'N/A' }}
@@ -46,6 +58,7 @@
             <span class="status-badge status-{{ order.status|lower|replace(' ', '-') }}">
                 {{ order.status }}
             </span>
+
         </div>
 
         <hr>
@@ -67,12 +80,8 @@
                     {% set step_index = loop.index0 %}
 
                     <div class="progress-step
-                        {% if current_step >= step_index %}
-                            completed
-                        {% endif %}
-                        {% if current_step == step_index %}
-                            current
-                        {% endif %}">
+                        {% if current_step >= step_index %}completed{% endif %}
+                        {% if current_step == step_index %}current{% endif %}">
 
                         <span class="progress-dot">
                             {% if current_step > step_index %}
@@ -170,7 +179,9 @@
 
             <div>
                 <strong>Name</strong>
-                <p>{{ order.contact_name or (order.user.full_name if order.user else 'N/A') }}</p>
+                <p>
+                    {{ order.contact_name or (order.user.full_name if order.user else 'N/A') }}
+                </p>
             </div>
 
             <div>
@@ -227,9 +238,7 @@
 
                     <tr>
                         <td>{{ item.name_snapshot }}</td>
-
                         <td>{{ item.details_snapshot or '-' }}</td>
-
                         <td>{{ item.quantity }}</td>
 
                         <td>
@@ -265,24 +274,32 @@
 
             <div>
                 <span>Subtotal</span>
-                <strong>Rs. {{ '%.2f'|format(order.subtotal|float) }}</strong>
+                <strong>
+                    Rs. {{ '%.2f'|format(order.subtotal|float) }}
+                </strong>
             </div>
 
             <div>
                 <span>Delivery Charge</span>
-                <strong>Rs. {{ '%.2f'|format(order.delivery_charge|float) }}</strong>
+                <strong>
+                    Rs. {{ '%.2f'|format(order.delivery_charge|float) }}
+                </strong>
             </div>
 
             <div>
                 <span>Discount</span>
-                <strong>- Rs. {{ '%.2f'|format(order.discount_amount|float) }}</strong>
+                <strong>
+                    - Rs. {{ '%.2f'|format(order.discount_amount|float) }}
+                </strong>
             </div>
 
             <hr>
 
             <div class="total-row">
                 <span>Total Amount</span>
-                <strong>Rs. {{ '%.2f'|format(order.total_amount|float) }}</strong>
+                <strong>
+                    Rs. {{ '%.2f'|format(order.total_amount|float) }}
+                </strong>
             </div>
 
         </div>
@@ -292,9 +309,6 @@
 </div>
 
 <style>
-/* =========================================
-   PRINTIFY ADMIN ORDER DETAILS
-========================================= */
 
 .admin-page {
     display: flex;
@@ -320,6 +334,12 @@
 .order-heading p {
     color: #64748b;
     margin: 0;
+}
+
+.header-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
 }
 
 .admin-card {
@@ -581,6 +601,7 @@ hr {
 /* RESPONSIVE */
 
 @media (max-width: 600px) {
+
     .admin-card {
         padding: 16px;
     }
@@ -602,7 +623,12 @@ hr {
     .payment-summary .total-row {
         font-size: 16px;
     }
+
+    .header-actions {
+        width: 100%;
+    }
 }
+
 </style>
 
 {% endblock %}

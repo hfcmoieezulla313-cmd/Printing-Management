@@ -162,6 +162,29 @@ def order_details(order_number):
 
 
 # ---------------------------------------------------------
+# ORDER INVOICE / BILL
+# ---------------------------------------------------------
+
+@admin_bp.route("/orders/<order_number>/invoice")
+@admin_required
+def order_invoice(order_number):
+
+    order = Order.query.filter_by(
+        order_number=order_number
+    ).first_or_404()
+
+    return render_template(
+        "admin/order_invoice.html",
+        order=order,
+        application_name=Setting.get(
+            "application_name", "Printify"
+        ),
+        support_phone=Setting.get("support_phone", ""),
+        support_email=Setting.get("support_email", "")
+    )
+
+
+# ---------------------------------------------------------
 # UPDATE ORDER STATUS
 # ---------------------------------------------------------
 
